@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "project": "DATA-CATCHER",
+    "version": "1.0",
+    "note": "Speculative estimation — not scientific measurement",
+    "energy_per_request_kwh": 0.01,
+    "avg_home_consumption_kw": 1.2
+  },
+  "scenes": [
+    {
+      "id": "scene_1",
+      "title": "The Grid Breathes",
+      "subtitle": "Baseline — the world before the surge",
+      "requests_per_sec": 1000,
+      "estimated_mw": 36,
+      "equivalent_homes": 30000,
+      "blackout_level": 0,
+      "narrative_prompt": "The AI grid is quiet. A thousand requests per second — background noise. The planet glows. Describe this calm before the storm. Tone: serene, watchful, cinematic.",
+      "image_prompt": "Luminous planet Earth from space at night, all city lights glowing warmly, dark cosmos, cinematic, 8k --ar 16:9",
+      "ambiance": "low hum, distant data streams",
+      "ui_state": {
+        "planet_brightness": 1.0,
+        "glow_color": "#00d4ff",
+        "counter_speed": "slow",
+        "bg_opacity": 0.0
+      }
+    },
+    {
+      "id": "scene_2",
+      "title": "The Casual Hunger",
+      "subtitle": "Everyday usage — the invisible cost of convenience",
+      "requests_per_sec": 50000,
+      "estimated_mw": 1800,
+      "equivalent_homes": 1500000,
+      "blackout_level": 25,
+      "narrative_prompt": "Fifty thousand prompts per second. Every chatbot, every image generator, every code assistant — all feeding at once. The grid begins to strain. Describe this mundane hunger. Tone: observational, slightly ominous.",
+      "image_prompt": "Planet Earth from space, some regions slightly dimmer, faint digital streams in atmosphere, amber warning tones, moody, 8k --ar 16:9",
+      "ambiance": "rising electrical hum, subtle tension",
+      "ui_state": {
+        "planet_brightness": 0.75,
+        "glow_color": "#ffaa00",
+        "counter_speed": "medium",
+        "bg_opacity": 0.25
+      }
+    },
+    {
+      "id": "scene_3",
+      "title": "The Tipping Point",
+      "subtitle": "Overload — when demand outpaces supply",
+      "requests_per_sec": 200000,
+      "estimated_mw": 7200,
+      "equivalent_homes": 6000000,
+      "blackout_level": 60,
+      "narrative_prompt": "Two hundred thousand requests every second. Six million homes worth of energy diverted to answer questions no one needed to ask. The grid staggers. Describe this overload. Tone: urgent, dark, poetic.",
+      "image_prompt": "Planet Earth from space, half the city lights extinguished, dark red and amber tones, dystopian, dramatic cinematic lighting, 8k --ar 16:9",
+      "ambiance": "alarm undertones, crackling static",
+      "ui_state": {
+        "planet_brightness": 0.4,
+        "glow_color": "#ff6b35",
+        "counter_speed": "fast",
+        "bg_opacity": 0.6
+      }
+    },
+    {
+      "id": "scene_4",
+      "title": "Blackout",
+      "subtitle": "Collapse — the lights go out",
+      "requests_per_sec": 500000,
+      "estimated_mw": 18000,
+      "equivalent_homes": 15000000,
+      "blackout_level": 95,
+      "narrative_prompt": "Half a million prompts per second. Fifteen million homes in the dark. The planet is nearly black. Only server farms still glow. Describe this blackout. Tone: haunting, silent, devastating.",
+      "image_prompt": "Planet Earth from space almost entirely dark, faint scattered lights, deep black cosmos, haunting, cold blue undertones, 8k --ar 16:9",
+      "ambiance": "near silence, low frequency drone",
+      "ui_state": {
+        "planet_brightness": 0.05,
+        "glow_color": "#ff1744",
+        "counter_speed": "frantic",
+        "bg_opacity": 0.95
+      }
+    },
+    {
+      "id": "scene_5",
+      "title": "First Light",
+      "subtitle": "Repair — a choice to return",
+      "requests_per_sec": 5000,
+      "estimated_mw": 180,
+      "equivalent_homes": 150000,
+      "blackout_level": 10,
+      "narrative_prompt": "The requests slow. Five thousand per second — deliberate, chosen, necessary. A light returns. Then another. The grid breathes again. Describe this fragile recovery. Tone: hopeful, fragile, luminous.",
+      "image_prompt": "Planet Earth from space, lights slowly reigniting, dawn light on horizon, warm golden and cool blue, hopeful, fragile, cinematic, 8k --ar 16:9",
+      "ambiance": "gentle tone, soft resonance returning",
+      "ui_state": {
+        "planet_brightness": 0.85,
+        "glow_color": "#4fc3f7",
+        "counter_speed": "slow",
+        "bg_opacity": 0.1
+      }
+    }
+  ]
+}

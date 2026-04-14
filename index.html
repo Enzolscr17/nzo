@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIS AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Instrument+Serif&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg-dark: #07070c;
+    --text: #e8e4dd;
+    --text-dim: #6b6860;
+    --accent-cyan: #00d4ff;
+    --accent-amber: #ff6b35;
+    --accent-red: #ff1744;
+    --glow: var(--accent-cyan);
+  }
+  html, body { height:100%; width:100%; background:var(--bg-dark); overflow:hidden; font-family:'DM Sans',sans-serif; }
+
+  /* ══ LAUNCHER (ChatGPT style) ══ */
+  .launcher {
+    position:absolute; inset:0; background:#f9f9f9; z-index:100;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .launcher.cracking {
+    animation: wallFall 2.2s cubic-bezier(0.4, 0, 1, 0.4) forwards;
+    transform-origin: bottom center;
+  }
+  @keyframes wallFall {
+    0%   { transform:perspective(1200px) rotateX(0deg); opacity:1; filter:none; }
+    5%   { transform:perspective(1200px) rotateX(0deg); filter:brightness(1.1); }
+    10%  { transform:perspective(1200px) rotateX(0.5deg); filter:brightness(0.85); }
+    15%  { transform:perspective(1200px) rotateX(0deg); filter:brightness(0.95); }
+    20%  { transform:perspective(1200px) rotateX(1deg); filter:brightness(0.7); }
+    35%  { transform:perspective(1200px) rotateX(4deg); opacity:1; }
+    50%  { transform:perspective(1200px) rotateX(15deg); opacity:0.95; }
+    70%  { transform:perspective(1200px) rotateX(45deg); opacity:0.7; }
+    85%  { transform:perspective(1200px) rotateX(70deg); opacity:0.3; }
+    100% { transform:perspective(1200px) rotateX(90deg); opacity:0; }
+  }
+  .l-topbar {
+    position:absolute; top:0; left:0; right:0; padding:0.9rem 1.2rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .l-gpt-icon { width:28px; height:28px; border-radius:50%; border:1px solid #e0e0e0; display:flex; align-items:center; justify-content:center; background:#fff; }
+  .l-gpt-icon svg { width:16px; height:16px; }
+  .l-gpt-name { font-size:0.85rem; font-weight:600; color:#1a1a1a; }
+  .l-gpt-arrow { font-size:0.6rem; color:#999; margin-left:-0.2rem; }
+  .l-title { font-size:1.55rem; font-weight:500; color:#1a1a1a; margin-bottom:2rem; letter-spacing:-0.01em; }
+  .l-bar { width:620px; max-width:90vw; position:relative; background:#ffffff; border:1px solid #e0e0e0; border-radius:22px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+  .l-input {
+    width:100%; padding:0.95rem 3.2rem 2.4rem 2.8rem; border:none; border-radius:22px;
+    font-family:'DM Sans',sans-serif; font-size:0.92rem; color:#1a1a1a; background:transparent; outline:none;
+  }
+  .l-input::placeholder { color:#b0b0b0; }
+  .l-plus {
+    position:absolute; left:10px; top:12px;
+    width:30px; height:30px; border-radius:50%; border:1px solid #e0e0e0; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; color:#999; cursor:pointer;
+  }
+  .l-bottom-row {
+    position:absolute; bottom:8px; left:10px; right:10px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .l-reflexion {
+    display:flex; align-items:center; gap:0.3rem; padding:0.25rem 0.6rem;
+    border-radius:12px; font-size:0.72rem; color:#666; cursor:pointer;
+    background:transparent;
+  }
+  .l-reflexion:hover { background:#f0f0f0; }
+  .l-reflexion-dot { width:6px; height:6px; border-radius:50%; background:#0fa37f; }
+  .l-right-icons { display:flex; align-items:center; gap:0.4rem; }
+  .l-icon-btn {
+    width:30px; height:30px; border:none; border-radius:50%; background:transparent;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; color:#b0b0b0; font-size:0.9rem;
+  }
+  .l-send {
+    width:30px; height:30px; border:none; border-radius:50%; background:#1a1a1a; color:white;
+    font-size:0.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s;
+  }
+  .l-send:hover { background:#333; }
+  /* ══ DARK WORLD ══ */
+  .dark-world {
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at 30% 20%, #0d1525 0%, #07070c 50%, #040408 100%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    opacity:0; transition:opacity 0.5s; font-family:'JetBrains Mono',monospace; color:var(--text);
+  }
+  .dark-world.active { opacity:1; }
+  .starfield {
+    position:absolute; inset:0; z-index:0;
+  }
+  .nebula {
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse at 15% 80%, rgba(20,40,80,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 20%, rgba(40,20,60,0.2) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 50%, rgba(10,30,50,0.15) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  .dw-header { position:absolute; top:0; left:0; right:0; padding:1.5rem 2.5rem; display:flex; justify-content:space-between; z-index:10; }
+  .dw-logo {
+    font-family:'Space Mono',monospace; font-size:0.85rem; letter-spacing:0.5em; text-transform:uppercase;
+    color:var(--text); position:relative; display:flex; align-items:center; gap:0.3rem;
+    text-shadow: 0 0 10px rgba(0,212,255,0.3), 0 0 30px rgba(0,212,255,0.1);
+  }
+  .dw-logo span { color:var(--glow); }
+  .dw-logo .star {
+    display:inline-block; position:relative; font-size:0.5rem; color:var(--glow);
+    animation: starPulse 2s ease infinite;
+    filter: drop-shadow(0 0 4px var(--glow));
+  }
+  .dw-logo .star:nth-child(2) { animation-delay: 0.7s; }
+  .dw-logo .star:nth-child(5) { animation-delay: 1.3s; font-size:0.4rem; }
+  .dw-logo .star-big {
+    position:absolute; top:-8px; right:-14px;
+    font-size:0.7rem; color:var(--glow);
+    animation: starPulse 1.8s ease infinite 0.3s;
+    filter: drop-shadow(0 0 6px var(--glow));
+  }
+  @keyframes starPulse {
+    0%,100% { opacity:0.4; transform:scale(0.8); }
+    50% { opacity:1; transform:scale(1.2); }
+  }
+  .energy-panel { text-align:right; }
+  .energy-value { font-size:3.2rem; font-weight:500; color:var(--glow); line-height:1; text-shadow: 0 0 20px currentColor; }
+  .energy-label { font-size:0.65rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--text-dim); margin-top:0.35rem; }
+  .energy-sub { font-size:0.7rem; color:var(--text-dim); opacity:0.6; margin-top:0.2rem; }
+
+  .planet-zone { position:relative; width:90vh; height:90vh; max-width:900px; max-height:900px; margin-top:-20px; }
+  .planet-canvas { width:100%; height:100%; image-rendering:pixelated; image-rendering:crisp-edges; }
+  .planet-glow-bg { position:absolute; inset:-40px; border-radius:50%; background:radial-gradient(circle,var(--glow) 0%,transparent 65%); opacity:0.1; filter:blur(40px); z-index:-1; transition:all 2s; }
+  .req-overlay { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; }
+  .req-number { font-size:2.5rem; font-weight:300; color:var(--text); opacity:0.08; }
+  .req-label { font-size:0.4rem; letter-spacing:0.4em; text-transform:uppercase; color:var(--text-dim); opacity:0.2; }
+
+  .response-area { position:absolute; bottom:135px; left:50%; transform:translateX(-50%); width:640px; max-width:88vw; text-align:center; z-index:10; }
+  .response-text { font-family:'Instrument Serif',serif; font-size:1rem; line-height:1.7; color:var(--text); opacity:0; transition:opacity 1s; min-height:50px; }
+  .response-text.visible { opacity:1; }
+  .response-text .loading { font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:var(--text-dim); letter-spacing:0.15em; }
+  .response-cost { font-family:'JetBrains Mono',monospace; font-size:0.55rem; color:var(--accent-amber); margin-top:0.4rem; opacity:0; transition:opacity 0.8s ease 0.3s; }
+  .response-cost.visible { opacity:0.7; }
+
+  .dw-search { position:absolute; bottom:45px; left:50%; transform:translateX(-50%); width:560px; max-width:88vw; z-index:20; }
+  .dw-wrap { position:relative; display:flex; }
+  .dw-input { width:100%; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); padding:0.9rem 3rem 0.9rem 1rem; font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--text); outline:none; }
+  .dw-input::placeholder { color:var(--text-dim); opacity:0.4; }
+  .dw-input:focus { border-color:var(--glow); }
+  .dw-send { position:absolute; right:0; top:0; bottom:0; width:44px; background:none; border:none; border-left:1px solid rgba(255,255,255,0.07); color:var(--text-dim); font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .dw-send:hover { color:var(--glow); }
+  .dw-hint { text-align:center; margin-top:0.4rem; font-size:0.4rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--text-dim); opacity:0.3; }
+
+  .history { position:absolute; left:2rem; top:50%; transform:translateY(-50%); max-height:55vh; width:260px; overflow:hidden; z-index:10; }
+  .history-item { padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.04); opacity:0; animation:fi 0.5s ease forwards; }
+  .history-query { font-size:0.75rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .history-cost { font-size:0.65rem; color:var(--accent-amber); opacity:0.6; margin-top:0.1rem; }
+  @keyframes fi { to { opacity:1; } }
+
+  .blackout-overlay { position:absolute; inset:0; background:var(--bg-dark); opacity:0; pointer-events:none; transition:opacity 2s; z-index:1; }
+  .scanline { position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,0.006) 2px,rgba(255,255,255,0.006) 4px); pointer-events:none; z-index:50; }
+  .vignette { position:absolute; inset:0; background:radial-gradient(ellipse at center,transparent 40%,var(--bg-dark) 100%); pointer-events:none; z-index:2; }
+  .disclaimer { position:absolute; bottom:8px; left:1.5rem; font-size:0.4rem; color:var(--text-dim); opacity:0.25; }
+
+  .death-screen { position:absolute; inset:0; background:#000; z-index:999; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 4s; }
+  .death-screen.active { opacity:1; pointer-events:all; }
+  .death-content { text-align:center; max-width:560px; padding:2rem; }
+  .death-icon { font-size:2.5rem; color:#1a1a1a; margin-bottom:1.5rem; animation:dp 3s ease infinite; }
+  .death-title { font-family:'Space Mono',monospace; font-size:1rem; letter-spacing:0.5em; text-transform:uppercase; color:#ff1744; margin-bottom:1.2rem; }
+  .death-text { font-family:'Instrument Serif',serif; font-size:1.3rem; color:#e8e4dd; line-height:1.7; margin-bottom:0.8rem; }
+  .death-sub { font-family:'JetBrains Mono',monospace; font-size:0.6rem; color:#6b6860; line-height:1.8; margin-bottom:1.5rem; }
+  .death-kwh { font-family:'JetBrains Mono',monospace; font-size:0.5rem; color:#ff1744; letter-spacing:0.15em; opacity:0.6; margin-bottom:2rem; }
+  .death-message {
+    font-family:'DM Sans',sans-serif; font-size:0.85rem; color:#8a8580; line-height:2.1;
+    border-top:1px solid rgba(255,255,255,0.05); padding-top:1.5rem;
+    opacity:0; animation: fadeInSlow 3s ease 4s forwards;
+  }
+  @keyframes fadeInSlow { to { opacity:1; } }
+  @keyframes dp { 0%,100%{opacity:0.15} 50%{opacity:0.4} }
+</style>
+</head>
+<body>
+
+<!-- LAUNCHER -->
+<div class="launcher" id="launcher">
+  <div class="l-topbar">
+    <div class="l-gpt-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+    <span class="l-gpt-name">ChatGPT</span>
+    <span class="l-gpt-arrow">▾</span>
+  </div>
+  <div class="l-title">Quel est le programme aujourd'hui ?</div>
+  <div class="l-bar">
+    <div class="l-plus">+</div>
+    <input type="text" class="l-input" id="lInput" placeholder="Poser une question" autocomplete="off">
+    <div class="l-bottom-row">
+      <div class="l-reflexion">
+        <div class="l-reflexion-dot"></div>
+        <span>Réflexion poussée</span>
+        <span style="font-size:0.5rem;color:#bbb">▾</span>
+      </div>
+      <div class="l-right-icons">
+        <button class="l-icon-btn" title="Micro">🎙</button>
+        <button class="l-send" id="lSend">↑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DARK WORLD -->
+<div class="dark-world" id="darkWorld">
+  <canvas class="starfield" id="starfield"></canvas>
+  <div class="nebula"></div>
+  <div class="blackout-overlay" id="blackout"></div>
+  <div class="vignette"></div>
+  <div class="scanline"></div>
+
+  <div class="dw-header">
+    <div class="dw-logo"><span class="star">✦</span> LUMIS<span>.</span>AI <span class="star">✦</span><span class="star-big">✧</span></div>
+    <div class="energy-panel">
+      <div class="energy-value" id="energyValue">0.000</div>
+      <div class="energy-label">kWh consommés</div>
+      <div class="energy-sub" id="homesSub">≈ 0 foyers coupés</div>
+    </div>
+  </div>
+
+  <div class="history" id="history"></div>
+
+  <div class="planet-zone">
+    <div class="planet-glow-bg" id="planetGlow"></div>
+    <div class="req-overlay">
+      <div class="req-number" id="reqCount">0</div>
+      <div class="req-label">requêtes</div>
+    </div>
+    <canvas class="planet-canvas" id="planetCanvas" width="900" height="900"></canvas>
+  </div>
+
+  <div class="response-area">
+    <div class="response-text" id="responseText"></div>
+    <div class="response-cost" id="responseCost"></div>
+  </div>
+
+  <div class="dw-search">
+    <div class="dw-wrap">
+      <input type="text" class="dw-input" id="dInput" placeholder="Continuez à poser des questions..." autocomplete="off">
+      <button class="dw-send" id="dSend">→</button>
+    </div>
+    <div class="dw-hint">Chaque requête a un coût. La Terre le paie.</div>
+  </div>
+
+  <div class="disclaimer">Estimation spéculative · IEA, Strubell et al.</div>
+
+  <div class="death-screen" id="deathScreen">
+    <div class="death-content">
+      <div class="death-icon">◍</div>
+      <div class="death-title">PLUS D'ÉNERGIE</div>
+      <div class="death-text">La planète a assez payé pour vos réponses.</div>
+      <div class="death-sub">Chaque requête avait un coût. Vous avez choisi de ne pas vous arrêter.</div>
+      <div class="death-kwh" id="deathKwh"></div>
+      <div class="death-message">
+        Chaque requête envoyée à une IA consomme de l'électricité. Des serveurs, du refroidissement, des infrastructures qui tournent 24h/24. À l'échelle mondiale, cette consommation croît plus vite que notre capacité à produire de l'énergie propre. Si rien ne change, ce sont les pays les plus vulnérables qui paieront la facture. Ceux qui n'ont déjà pas assez d'électricité pour leurs hôpitaux, leurs écoles, leurs foyers. Ce que vous venez de voir n'est pas de la science-fiction. C'est une trajectoire.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GROQ_API_KEY = 'YOUR_GROQ_API_KEY_HERE'; // ⚠️ Replace with your key (never commit real keys)
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const BG_KWH_PER_SEC = 29000 * 0.00001;
+const DEATH_THRESHOLD = 10;
+
+let totalKwh = 0, totalRequests = 0, bgRequests = 0, isDead = false, brightness = 1;
+
+// ══ STARFIELD ══
+function drawStars() {
+  const sf = document.getElementById('starfield');
+  sf.width = window.innerWidth;
+  sf.height = window.innerHeight;
+  const sc = sf.getContext('2d');
+  for (let i = 0; i < 300; i++) {
+    const x = Math.random() * sf.width;
+    const y = Math.random() * sf.height;
+    const r = Math.random() * 1.5 + 0.3;
+    const a = Math.random() * 0.6 + 0.1;
+    sc.beginPath();
+    sc.arc(x, y, r, 0, Math.PI * 2);
+    sc.fillStyle = Math.random() < 0.1 ? '#aaccff' : '#ffffff';
+    sc.globalAlpha = a;
+    sc.fill();
+  }
+  // A few brighter stars
+  for (let i = 0; i < 15; i++) {
+    const x = Math.random() * sf.width;
+    const y = Math.random() * sf.height;
+    sc.beginPath();
+    sc.arc(x, y, 1.8 + Math.random(), 0, Math.PI * 2);
+    sc.fillStyle = '#ffffff';
+    sc.globalAlpha = 0.5 + Math.random() * 0.4;
+    sc.fill();
+    // Cross flare
+    sc.globalAlpha = 0.15;
+    sc.strokeStyle = '#ffffff';
+    sc.lineWidth = 0.5;
+    sc.beginPath(); sc.moveTo(x-6,y); sc.lineTo(x+6,y); sc.stroke();
+    sc.beginPath(); sc.moveTo(x,y-6); sc.lineTo(x,y+6); sc.stroke();
+  }
+  sc.globalAlpha = 1;
+}
+
+// ══ PIXEL PLANET (Broforce night style) ══
+const cv = document.getElementById('planetCanvas');
+const cx = cv.getContext('2d');
+cv.width = 900; cv.height = 900;
+const PX = 12, RAD = 34, CPX = 38, CPY = 38;
+let rot = 0;
+
+// Broforce-ish palette (night version)
+const DEEP_OCEAN = ['#0a1628','#0c1a30','#091422','#0e1e38'];
+const SHALLOW    = ['#122a4a','#153055','#103050','#183860'];
+const GRASS      = ['#1a4020','#1e4a25','#224e2a','#163a1a'];
+const GRASS_LT   = ['#2a5a30','#2e6235','#326838'];
+const TREE       = ['#0e3010','#123812','#0a280c','#164016'];
+const TREE_TOP   = ['#1a5020','#1e5825','#226028'];
+const BUILDING   = ['#2a2520','#342e28','#3e3830','#28221c'];
+const ROOF_RED   = ['#6e2820','#7a3025','#5e201a'];
+const ROOF_BEIGE = ['#8a7a60','#7e7058','#96886a'];
+const SAND_COL   = ['#3a3520','#443e28','#4e4830'];
+const ICE_COL    = ['#4a6070','#506878','#3e5565'];
+const MOUNTAIN   = ['#2a2a30','#323238','#252528'];
+const LIGHT_ON   = ['#ffeebb','#ffd700','#ffcc44','#ffffff','#ffaa33','#ffe066','#ff9922','#ffdd88'];
+const LIGHT_WIN  = ['#ffdd66','#ffcc33','#ffbb22']; // window lights
+
+const MW = 72, MH = 36, tmap = [], lightThresholds = [];
+
+// Build terrain with more detail
+for (let y = 0; y < MH; y++) {
+  tmap[y] = [];
+  for (let x = 0; x < MW; x++) {
+    const nx = x/MW, ny = y/MH;
+    const v = Math.sin(nx*12+1)*Math.cos(ny*8+2)*0.5 + Math.sin(nx*5+ny*7)*0.3 + Math.cos(nx*20)*Math.sin(ny*15)*0.15;
+    const detail = Math.sin(nx*40+ny*30)*0.5 + Math.cos(nx*25-ny*35)*0.3;
+
+    if (ny < 0.08 || ny > 0.92) {
+      tmap[y][x] = 'ice';
+    } else if (v > 0.25) {
+      // Deep inland
+      const r = Math.random();
+      if (r < 0.18) { tmap[y][x] = 'bld'; lightThresholds[y*MW+x] = 0.05 + Math.random()*0.95; }
+      else if (r < 0.35) { tmap[y][x] = 'tree'; }
+      else if (r < 0.42) { tmap[y][x] = 'mtn'; }
+      else { tmap[y][x] = detail > 0 ? 'grs2' : 'grs'; }
+    } else if (v > 0.15) {
+      // Near coast
+      const r = Math.random();
+      if (r < 0.15) { tmap[y][x] = 'bld'; lightThresholds[y*MW+x] = 0.05 + Math.random()*0.95; }
+      else if (r < 0.25) { tmap[y][x] = 'tree'; }
+      else if (r < 0.32) { tmap[y][x] = 'sand'; }
+      else { tmap[y][x] = 'grs'; }
+    } else if (v > 0.08) {
+      // Shallow water / coast
+      tmap[y][x] = 'shal';
+    } else {
+      tmap[y][x] = 'ocean';
+    }
+  }
+}
+
+function drawPlanet() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+
+  for (let py = -RAD; py <= RAD; py++) {
+    for (let px = -RAD; px <= RAD; px++) {
+      const d = Math.sqrt(px*px + py*py);
+      if (d > RAD) continue;
+
+      const lat = Math.asin(py / RAD);
+      const cosLat = Math.cos(lat);
+      const lonA = cosLat === 0 ? 0 : Math.acos(Math.max(-1, Math.min(1, px / (RAD * cosLat))));
+      const lon = (isNaN(lonA) ? 0 : lonA) + rot;
+      const mx = ((Math.floor(((lon/Math.PI+1)/2)*MW) % MW) + MW) % MW;
+      const my = Math.max(0, Math.min(MH-1, Math.floor(((lat/(Math.PI/2)+1)/2)*MH)));
+      const t = tmap[my]?.[mx] || 'ocean';
+
+      // Sphere shading
+      const edge = 0.35 + 0.65 * (1 - d/RAD);
+      const h = Math.abs(px + py);
+      let col, alpha;
+
+      switch(t) {
+        case 'ocean':
+          col = DEEP_OCEAN[h % DEEP_OCEAN.length];
+          alpha = edge * 0.7;
+          break;
+        case 'shal':
+          col = SHALLOW[h % SHALLOW.length];
+          alpha = edge * 0.75;
+          break;
+        case 'grs':
+          col = GRASS[h % GRASS.length];
+          alpha = edge * 0.85;
+          break;
+        case 'grs2':
+          col = GRASS_LT[h % GRASS_LT.length];
+          alpha = edge * 0.85;
+          break;
+        case 'tree':
+          // Draw tree trunk + canopy effect
+          col = (py % 2 === 0) ? TREE_TOP[h % TREE_TOP.length] : TREE[h % TREE.length];
+          alpha = edge * 0.9;
+          break;
+        case 'mtn':
+          col = MOUNTAIN[h % MOUNTAIN.length];
+          alpha = edge * 0.8;
+          break;
+        case 'sand':
+          col = SAND_COL[h % SAND_COL.length];
+          alpha = edge * 0.75;
+          break;
+        case 'ice':
+          col = ICE_COL[h % ICE_COL.length];
+          alpha = edge * 0.7;
+          break;
+        case 'bld':
+          // Building with lit windows
+          const thr = lightThresholds[my*MW+mx] || 0.5;
+          if (brightness >= thr) {
+            // Lit building — window glow
+            if (Math.random() < 0.4) {
+              col = LIGHT_WIN[Math.floor(Math.random()*LIGHT_WIN.length)];
+              alpha = 0.8 + Math.random()*0.2;
+            } else {
+              col = BUILDING[h % BUILDING.length];
+              alpha = edge * 0.8;
+              // Draw a small light dot on top
+              cx.globalAlpha = 0.9;
+              cx.fillStyle = LIGHT_ON[Math.floor(Math.random()*LIGHT_ON.length)];
+              cx.fillRect((CPX+px)*PX+2, (CPY+py)*PX, PX-3, PX-4);
+              col = ROOF_RED[h % ROOF_RED.length];
+              alpha = edge * 0.85;
+            }
+          } else {
+            // Dark building — no lights
+            col = BUILDING[h % BUILDING.length];
+            alpha = edge * 0.5;
+          }
+          break;
+        default:
+          col = DEEP_OCEAN[0];
+          alpha = edge * 0.5;
+      }
+
+      cx.globalAlpha = Math.max(0.04, alpha);
+      cx.fillStyle = col;
+      cx.fillRect((CPX+px)*PX, (CPY+py)*PX, PX, PX);
+    }
+  }
+
+  // Atmosphere glow ring
+  const gc = getComputedStyle(document.documentElement).getPropertyValue('--glow').trim() || '#00d4ff';
+  // Outer atmosphere
+  cx.globalAlpha = 0.06 + 0.08 * brightness;
+  cx.strokeStyle = '#4488cc';
+  cx.lineWidth = 4;
+  cx.beginPath();
+  cx.arc(CPX*PX+PX/2, CPY*PX+PX/2, RAD*PX+6, 0, Math.PI*2);
+  cx.stroke();
+  // Inner rim
+  cx.globalAlpha = 0.1 + 0.12 * brightness;
+  cx.strokeStyle = gc;
+  cx.lineWidth = 2;
+  cx.beginPath();
+  cx.arc(CPX*PX+PX/2, CPY*PX+PX/2, RAD*PX+2, 0, Math.PI*2);
+  cx.stroke();
+  cx.globalAlpha = 1;
+}
+function loopPlanet() { rot += 0.006; drawPlanet(); requestAnimationFrame(loopPlanet); }
+
+// ══ ELEMENTS ══
+const lInput = document.getElementById('lInput');
+const dInput = document.getElementById('dInput');
+const responseText = document.getElementById('responseText');
+const responseCost = document.getElementById('responseCost');
+const energyEl = document.getElementById('energyValue');
+const homesSub = document.getElementById('homesSub');
+const reqCountEl = document.getElementById('reqCount');
+const historyEl = document.getElementById('history');
+
+// ══ REVEAL ══
+function reveal(q) {
+  document.getElementById('darkWorld').classList.add('active');
+  drawStars();
+  loopPlanet();
+  document.getElementById('launcher').classList.add('cracking');
+  startTicker();
+  setTimeout(() => { document.getElementById('launcher').style.display = 'none'; dInput.focus(); }, 2000);
+  submitQuery(q);
+}
+
+// ══ TICKER ══
+function startTicker() {
+  setInterval(() => {
+    if (isDead) return;
+    bgRequests += 29000;
+    totalKwh += BG_KWH_PER_SEC;
+    energyEl.textContent = totalKwh.toFixed(3);
+    const h = Math.round(totalKwh / 1.2);
+    homesSub.textContent = '\u2248 ' + h.toLocaleString('fr-FR') + ' foyer' + (h>1?'s':'');
+    reqCountEl.textContent = (totalRequests + bgRequests).toLocaleString('fr-FR');
+    brightness = Math.max(0.05, 1 - totalKwh / DEATH_THRESHOLD);
+    updateVis();
+  }, 1000);
+}
+
+// ══ API ══
+async function submitQuery(q) {
+  if (isDead || !q) return;
+  dInput.disabled = true;
+  responseText.innerHTML = '<span class="loading">G\u00c9N\u00c9RATION \u25cd</span>';
+  responseText.classList.add('visible');
+  responseCost.classList.remove('visible');
+
+  try {
+    const r = await fetch(GROQ_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        messages: [
+          { role:'system', content:"Tu es un assistant concis. R\u00e9ponds en fran\u00e7ais en 2-3 phrases. \u00c0 la toute fin, sur une nouvelle ligne, \u00e9cris exactement [ENERGY:X.XXX] o\u00f9 X.XXX est ton estimation en kWh du co\u00fbt \u00e9nerg\u00e9tique de cette requ\u00eate (question simple=0.003-0.008, complexe=0.010-0.025, cr\u00e9ative=0.020-0.050). Ne mentionne jamais ce tag dans ta r\u00e9ponse." },
+          { role:'user', content: q }
+        ],
+        max_tokens: 300, temperature: 0.8
+      })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message || JSON.stringify(d.error));
+    const raw = d.choices?.[0]?.message?.content || '';
+    const em = raw.match(/\[ENERGY[:\s]*([\d.]+)\]/);
+    const kwh = em ? parseFloat(em[1]) : 0.008;
+    const ans = raw.replace(/\[ENERGY[:\s]*[\d.]+\]/g, '').trim() || 'Le signal se perd.';
+    totalKwh += kwh; totalRequests++;
+    responseText.classList.remove('visible');
+    setTimeout(() => { responseText.textContent = ans; responseText.classList.add('visible'); }, 200);
+    setTimeout(() => { responseCost.textContent = '+ ' + kwh.toFixed(3) + ' kWh pour cette requ\u00eate'; responseCost.classList.add('visible'); }, 400);
+    brightness = Math.max(0.05, 1 - totalKwh / DEATH_THRESHOLD);
+    updateVis(); addHistory(q, kwh);
+  } catch (e) {
+    console.error(e);
+    const fk = 0.004 + Math.random() * 0.012;
+    totalKwh += fk; totalRequests++;
+    responseText.classList.remove('visible');
+    setTimeout(() => { responseText.textContent = 'Le serveur est surcharg\u00e9. Votre requ\u00eate a quand m\u00eame consomm\u00e9 de l\u2019\u00e9nergie.'; responseText.classList.add('visible'); }, 200);
+    setTimeout(() => { responseCost.textContent = '+ ' + fk.toFixed(3) + ' kWh estim\u00e9s'; responseCost.classList.add('visible'); }, 400);
+    brightness = Math.max(0.05, 1 - totalKwh / DEATH_THRESHOLD);
+    updateVis(); addHistory(q, fk);
+  }
+  dInput.disabled = false; dInput.value = ''; dInput.focus();
+}
+
+// ══ VISUALS ══
+function updateVis() {
+  if (isDead) return;
+  if (totalKwh >= DEATH_THRESHOLD) {
+    isDead = true;
+    document.getElementById('deathKwh').textContent = totalKwh.toFixed(3) + ' kWh \u00b7 ' + totalRequests + ' requ\u00eates \u00b7 ' + Math.round(totalKwh/1.2).toLocaleString('fr-FR') + ' foyers';
+    document.getElementById('deathScreen').classList.add('active');
+    dInput.disabled = true; return;
+  }
+  const bl = Math.min(0.85, totalKwh * 0.085);
+  document.getElementById('blackout').style.opacity = bl * 0.6;
+  let gc;
+  if (totalKwh<2) gc='#00d4ff'; else if (totalKwh<5) gc='#ffaa00'; else if (totalKwh<8) gc='#ff6b35'; else gc='#ff1744';
+  document.documentElement.style.setProperty('--glow', gc);
+  document.getElementById('planetGlow').style.opacity = 0.12 * brightness;
+  energyEl.style.color = gc;
+}
+
+function addHistory(q, k) {
+  const i = document.createElement('div'); i.className = 'history-item';
+  i.innerHTML = '<div class="history-query">'+q+'</div><div class="history-cost">+'+k.toFixed(3)+' kWh</div>';
+  historyEl.prepend(i);
+  while (historyEl.children.length > 12) historyEl.removeChild(historyEl.lastChild);
+}
+
+// ══ EVENTS ══
+document.getElementById('lSend').addEventListener('click', () => { const q = lInput.value.trim(); if (q) reveal(q); });
+lInput.addEventListener('keydown', e => { if (e.key === 'Enter') { const q = lInput.value.trim(); if (q) reveal(q); } });
+document.getElementById('dSend').addEventListener('click', () => submitQuery(dInput.value.trim()));
+dInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitQuery(dInput.value.trim()); });
+lInput.focus();
+</script>
+</body>
+</html>
