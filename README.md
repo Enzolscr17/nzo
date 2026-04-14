@@ -1,8 +1,8 @@
-# DATA-CATCHER
+# Lumis AI
 
 **Chaque prompt a un prix. La Terre le paie.**
 
-Data-Catcher est une expérience critique et spéculative qui rend visible le coût invisible de l'intelligence artificielle. À travers une interface immersive, une planète s'assombrit progressivement sous le poids des requêtes IA. Les lumières des villes s'éteignent. L'énergie est aspirée.
+Lumis AI est une expérience critique et spéculative qui rend visible le coût invisible de l'intelligence artificielle. À travers une interface immersive, une planète s'assombrit progressivement sous le poids des requêtes IA. Les lumières des villes s'éteignent. L'énergie est aspirée.
 
 > Ce n'est pas une mesure scientifique — c'est un miroir poétique de notre dépendance technologique.
 
